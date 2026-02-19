@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marinair Global Freight Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f5f2;
+      --bg-strong: #ecefe9;
+      --ink: #111316;
+      --muted: #5b6672;
+      --line: rgba(17, 19, 22, 0.14);
+      --card: rgba(255, 255, 255, 0.92);
+      --shadow: 0 16px 40px rgba(22, 26, 34, 0.11);
+      --radius: 16px;
+      --accent: #ad3e22;
+      --accent-2: #125f51;
+      --danger: #9c2f2b;
+      --warn: #9b6a00;
+      --ok: #196f41;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 8% 10%, rgba(173, 62, 34, 0.16), transparent 28%),
+        radial-gradient(circle at 86% 8%, rgba(18, 95, 81, 0.14), transparent 24%),
+        linear-gradient(155deg, var(--bg), var(--bg-strong));
+    }
+
+    .shell {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 22px 16px 40px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .panel,
+    .hero,
+    .table-wrap,
+    .news-grid,
+    .trend-grid,
+    .industry-grid,
+    .indices-grid {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      letter-spacing: -0.03em;
+      font-size: clamp(1.25rem, 2.1vw, 1.9rem);
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 11px;
+      background: #fff;
+      padding: 9px 12px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-secondary {
+      border-color: var(--line);
+      color: #1f2732;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      background: #fff;
+    }
+
+    .toggle input {
+      margin: 0;
+      accent-color: var(--accent-2);
+    }
+
+    .mono {
+      font-family: var(--mono);
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      color: #22303b;
+      font-size: 0.85rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #7c8793;
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    .dot.live {
+      background: var(--ok);
+    }
+
+    .dot.cache {
+      background: var(--accent-2);
+    }
+
+    .dot.error {
+      background: var(--danger);
+    }
+
+    .error {
+      border-radius: 10px;
+      border: 1px solid rgba(156, 47, 43, 0.28);
+      background: rgba(156, 47, 43, 0.08);
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      color: #7d2622;
+      display: none;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+      padding: 10px;
+      min-height: 72px;
+    }
+
+    .stat p {
+      margin: 0;
+    }
+
+    .stat .label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat .value {
+      margin-top: 5px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .panel {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .news-grid {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .news-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      display: grid;
+      gap: 7px;
+    }
+
+    .news-card h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.35;
+    }
+
+    .meta-row {
+      color: var(--muted);
+      font-size: 0.78rem;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.7rem;
+      color: #2f3842;
+      background: #fff;
+      font-family: var(--mono);
+    }
+
+    .chip.high {
+      border-color: rgba(156, 47, 43, 0.35);
+      color: var(--danger);
+    }
+
+    .chip.medium {
+      border-color: rgba(155, 106, 0, 0.35);
+      color: var(--warn);
+    }
+
+    .chip.low {
+      border-color: rgba(25, 111, 65, 0.35);
+      color: var(--ok);
+    }
+
+    .news-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: #1f252d;
+    }
+
+    .news-card a,
+    .source-link {
+      color: #11386f;
+      text-decoration: none;
+      font-size: 0.81rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .news-card a:hover,
+    .source-link:hover {
+      text-decoration: underline;
+    }
+
+    .indices-grid {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .index-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 11px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .index-card h3 {
+      margin: 0;
+      font-size: 0.88rem;
+      letter-spacing: 0.01em;
+      color: #1a2633;
+      text-transform: uppercase;
+    }
+
+    .index-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px dashed rgba(17, 19, 22, 0.14);
+      padding-top: 7px;
+      font-size: 0.82rem;
+    }
+
+    .index-row:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .index-main {
+      font-weight: 700;
+      color: #1f252d;
+    }
+
+    .index-sub {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+
+    .trend {
+      font-family: var(--mono);
+      font-weight: 600;
+      white-space: nowrap;
+      color: #26313b;
+    }
+
+    .trend.up {
+      color: var(--ok);
+    }
+
+    .trend.down {
+      color: var(--danger);
+    }
+
+    .trend.flat {
+      color: #58626d;
+    }
+
+    .trend-grid {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .trend-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 12px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .trend-card h3 {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .trend-drivers {
+      margin: 0;
+      padding-left: 18px;
+      color: #2a323c;
+      font-size: 0.8rem;
+      display: grid;
+      gap: 3px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      padding: 12px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px;
+      text-align: left;
+      font-size: 0.82rem;
+      vertical-align: top;
+    }
+
+    th {
+      text-transform: uppercase;
+      font-size: 0.73rem;
+      letter-spacing: 0.04em;
+      color: #2e3945;
+      background: rgba(17, 19, 22, 0.04);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .industry-grid {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .industry-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      padding: 12px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .industry-card h3 {
+      margin: 0;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .industry-card p {
+      margin: 0;
+      color: #1f252d;
+      font-size: 0.82rem;
+      line-height: 1.42;
+    }
+
+    .takeaway-list {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: #1f252d;
+    }
+
+    .sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .skeleton {
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 8px;
+    }
+
+    @media (max-width: 1150px) {
+      .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .news-grid,
+      .indices-grid,
+      .trend-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .industry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        padding: 14px 10px 30px;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .industry-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>Marinair Global Freight Intelligence Dashboard</h1>
+          <p class="sub">Live strategy view for Europe-Asia-Middle East-Americas lanes with manual and open-time refresh.</p>
+        </div>
+        <div class="hero-actions">
+          <button id="refreshBtn" class="btn btn-primary" type="button">Refresh Live</button>
+          <a class="btn btn-secondary" href="/api/dashboard-data" target="_blank" rel="noopener noreferrer">Open JSON</a>
+          <label class="toggle" for="autoRefresh">
+            <input id="autoRefresh" type="checkbox" />
+            Auto refresh
+          </label>
+          <select id="refreshInterval" class="btn btn-secondary" aria-label="Refresh interval">
+            <option value="60000">60s</option>
+            <option value="120000">120s</option>
+            <option value="300000" selected>300s</option>
+          </select>
+        </div>
+      </div>
+      <div class="status-row">
+        <span id="statusTag"><span class="dot"></span>Waiting for first sync...</span>
+        <span id="lastUpdated" class="mono">Last updated: -</span>
+        <span id="latestNews" class="mono">Latest news timestamp: -</span>
+        <span id="windowHours" class="mono">Window: -</span>
+      </div>
+      <div id="error" class="error"></div>
+      <div id="stats" class="stats"></div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <h2 class="section-title">1. Global News Highlights (Past 72h)</h2>
+        <p class="section-sub">Top 5 operationally relevant headlines for freight forwarding decisions.</p>
+      </div>
+      <div id="newsGrid" class="news-grid"></div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <h2 class="section-title">2. Freight Index Summary (Spot, Contract, Air, Fuel)</h2>
+        <p class="section-sub">Freightos FBX/FAX, Xeneta/XSI references, and bunker direction.</p>
+      </div>
+      <div id="indicesGrid" class="indices-grid"></div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <h2 class="section-title">3. Weekly Trend Snapshot</h2>
+        <p class="section-sub">Regional rate direction and immediate operational drivers.</p>
+      </div>
+      <div id="trendGrid" class="trend-grid"></div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <h2 class="section-title">4. GDP Growth & Trade Flows (Major Countries)</h2>
+        <p class="section-sub">Asia, Europe, and Americas macro view from the latest available World Bank data.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Country</th>
+              <th>Region</th>
+              <th>GDP Growth %</th>
+              <th>GDP Year</th>
+              <th>Exports (USD bn)</th>
+              <th>Imports (USD bn)</th>
+              <th>Trade Balance (USD bn)</th>
+            </tr>
+          </thead>
+          <tbody id="gdpTableBody"></tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Origin</th>
+              <th>Destination</th>
+              <th>Industry Focus</th>
+              <th>Signal</th>
+            </tr>
+          </thead>
+          <tbody id="corridorTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <h2 class="section-title">5. Industry Growth Flows</h2>
+        <p class="section-sub">Pharma, renewables, and semiconductor route intelligence.</p>
+      </div>
+      <div id="industryGrid" class="industry-grid"></div>
+    </section>
+
+    <section class="panel">
+      <div>
+        <h2 class="section-title">6. Strategic Takeaways</h2>
+        <p class="section-sub">Action priorities for client communication, routing, and quoting.</p>
+      </div>
+      <ol id="takeawayList" class="takeaway-list"></ol>
+      <div id="sourcesBox" class="sources"></div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      source: "",
+      updatedAt: null,
+      autoTimer: null,
+      payload: null
+    };
+
+    const els = {
+      refreshBtn: document.getElementById("refreshBtn"),
+      autoRefresh: document.getElementById("autoRefresh"),
+      refreshInterval: document.getElementById("refreshInterval"),
+      statusTag: document.getElementById("statusTag"),
+      lastUpdated: document.getElementById("lastUpdated"),
+      latestNews: document.getElementById("latestNews"),
+      windowHours: document.getElementById("windowHours"),
+      error: document.getElementById("error"),
+      stats: document.getElementById("stats"),
+      newsGrid: document.getElementById("newsGrid"),
+      indicesGrid: document.getElementById("indicesGrid"),
+      trendGrid: document.getElementById("trendGrid"),
+      gdpTableBody: document.getElementById("gdpTableBody"),
+      corridorTableBody: document.getElementById("corridorTableBody"),
+      industryGrid: document.getElementById("industryGrid"),
+      takeawayList: document.getElementById("takeawayList"),
+      sourcesBox: document.getElementById("sourcesBox")
+    };
+
+    const numberFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function formatDateTime(value) {
+      if (!value) return "Unknown";
+      const date = new Date(value);
+      if (Number.isNaN(date.valueOf())) return "Unknown";
+      return new Intl.DateTimeFormat("en-GB", {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      }).format(date);
+    }
+
+    function formatNum(value, suffix = "") {
+      if (!Number.isFinite(value)) return "n/a";
+      return `${numberFmt.format(value)}${suffix}`;
+    }
+
+    function trendClass(direction) {
+      if (direction === "up") return "up";
+      if (direction === "down") return "down";
+      return "flat";
+    }
+
+    function trendLabel(item) {
+      if (!item) return "➖ n/a";
+      const symbol = item.symbol || "➖";
+      if (!Number.isFinite(item.changePct)) return `${symbol} n/a`;
+      const pct = Math.abs(item.changePct).toFixed(2);
+      const sign = item.changePct > 0 ? "+" : item.changePct < 0 ? "-" : "";
+      return `${symbol} ${sign}${pct}%`;
+    }
+
+    function setStatus(kind, text) {
+      const dotClass = kind === "live" ? "live" : kind === "cache" ? "cache" : kind === "error" ? "error" : "";
+      els.statusTag.innerHTML = `<span class="dot ${dotClass}"></span>${escapeHtml(text)}`;
+    }
+
+    function showError(message) {
+      if (!message) {
+        els.error.classList.remove("show");
+        els.error.textContent = "";
+        return;
+      }
+
+      els.error.classList.add("show");
+      els.error.textContent = message;
+    }
+
+    function setLoading(loading) {
+      els.refreshBtn.disabled = loading;
+      if (loading) {
+        setStatus(state.source || "cache", "Refreshing live sources...");
+      }
+    }
+
+    function normalizeArray(value) {
+      return Array.isArray(value) ? value : [];
+    }
+
+    function statCard(label, value) {
+      return `
+        <article class="stat">
+          <p class="label">${escapeHtml(label)}</p>
+          <p class="value">${escapeHtml(value)}</p>
+        </article>
+      `;
+    }
+
+    function renderStats(payload) {
+      const news = normalizeArray(payload?.dashboard?.global_news);
+      const indices = payload?.dashboard?.freight_indices || {};
+      const diagnostics = payload?.diagnostics || {};
+      const risk = payload?.dashboard?.risk_flags || {};
+
+      const oceanCount = normalizeArray(indices.ocean_spot).length;
+      const airCount = normalizeArray(indices.air_cargo).length;
+      const failures = Number(diagnostics.partial_failure_count || 0);
+
+      els.stats.innerHTML = [
+        statCard("News Items", String(news.length)),
+        statCard("Ocean Points", String(oceanCount)),
+        statCard("Air Points", String(airCount)),
+        statCard("High-Risk Flags", String(risk.high || 0)),
+        statCard("Source Failures", String(failures))
+      ].join("");
+    }
+
+    function renderNews(payload) {
+      const news = normalizeArray(payload?.dashboard?.global_news);
+
+      if (!news.length) {
+        els.newsGrid.innerHTML = '<div class="skeleton">No fresh headlines available.</div>';
+        return;
+      }
+
+      els.newsGrid.innerHTML = news.map((item) => {
+        const risk = String(item.risk_level || "low").toLowerCase();
+
+        return `
+          <article class="news-card">
+            <h3>${escapeHtml(item.title || "Untitled")}</h3>
+            <div class="meta-row">
+              <span>${escapeHtml(item.source || "Unknown")}</span>
+              <span>•</span>
+              <span>${escapeHtml(formatDateTime(item.date))}</span>
+              <span class="chip ${escapeHtml(risk)}">${escapeHtml(risk.toUpperCase())}</span>
+              <span class="chip">${escapeHtml(item.category || "general")}</span>
+            </div>
+            <p><strong>Summary:</strong> ${escapeHtml(item.summary || "-")}</p>
+            <p><strong>Impact:</strong> ${escapeHtml(item.relevance || "-")}</p>
+            <p><strong>Suggested action:</strong> ${escapeHtml(item.suggested_action || "-")}</p>
+            ${item.url ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open source</a>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function metricRows(items, unitOverride) {
+      if (!items.length) {
+        return '<div class="index-row"><div class="index-main">No data</div><div class="trend flat">➖ n/a</div></div>';
+      }
+
+      return items.map((row) => {
+        const changePct = Number.isFinite(row.change_pct) ? Number(row.change_pct) : null;
+        const trend = row.trend || { symbol: "➖", direction: "flat" };
+        const trendText = trendLabel({ symbol: trend.symbol, changePct });
+        const suffix = unitOverride || row.unit ? ` ${unitOverride || row.unit}` : "";
+
+        return `
+          <div class="index-row">
+            <div>
+              <div class="index-main">${escapeHtml(row.lane || "Unknown")}: ${escapeHtml(formatNum(row.value, suffix))}</div>
+              <div class="index-sub">${escapeHtml(row.source || "Unknown source")}</div>
+            </div>
+            <div class="trend ${trendClass(trend.direction)}">${escapeHtml(trendText)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderIndices(payload) {
+      const freight = payload?.dashboard?.freight_indices || {};
+      const cards = [
+        {
+          title: "Ocean Spot (FBX)",
+          rows: normalizeArray(freight.ocean_spot).slice(0, 5),
+          unit: null
+        },
+        {
+          title: "Ocean Long-Term / Contracts",
+          rows: normalizeArray(freight.ocean_long_term).slice(0, 4),
+          unit: null
+        },
+        {
+          title: "Air Cargo (FAX + market)",
+          rows: normalizeArray(freight.air_cargo).slice(0, 5),
+          unit: null
+        },
+        {
+          title: "Fuel (VLSFO)",
+          rows: normalizeArray(freight.fuel).slice(0, 6),
+          unit: null
+        }
+      ];
+
+      els.indicesGrid.innerHTML = cards.map((card) => `
+        <article class="index-card">
+          <h3>${escapeHtml(card.title)}</h3>
+          ${metricRows(card.rows, card.unit)}
+        </article>
+      `).join("");
+    }
+
+    function renderTrends(payload) {
+      const items = normalizeArray(payload?.dashboard?.trend_snapshot);
+      if (!items.length) {
+        els.trendGrid.innerHTML = '<div class="skeleton">No trend snapshot available.</div>';
+        return;
+      }
+
+      els.trendGrid.innerHTML = items.map((item) => {
+        const trend = item.trend || { symbol: "➖", direction: "flat" };
+        const pct = Number.isFinite(item.change_pct) ? `${item.change_pct > 0 ? "+" : ""}${item.change_pct.toFixed(2)}%` : "n/a";
+
+        return `
+          <article class="trend-card">
+            <h3>${escapeHtml(item.lane || "Unknown lane")}</h3>
+            <div class="trend ${trendClass(trend.direction)}">${escapeHtml(trend.symbol || "➖")} ${escapeHtml(pct)}</div>
+            <ul class="trend-drivers">
+              ${normalizeArray(item.drivers).map((driver) => `<li>${escapeHtml(driver)}</li>`).join("")}
+            </ul>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderMacro(payload) {
+      const rows = normalizeArray(payload?.dashboard?.macro?.gdp_growth)
+        .sort((a, b) => {
+          const regionA = String(a.region || "");
+          const regionB = String(b.region || "");
+          if (regionA !== regionB) return regionA.localeCompare(regionB);
+          return String(a.country || "").localeCompare(String(b.country || ""));
+        });
+
+      if (!rows.length) {
+        els.gdpTableBody.innerHTML = '<tr><td colspan="7">No macro data.</td></tr>';
+      } else {
+        els.gdpTableBody.innerHTML = rows.map((row) => {
+          return `
+            <tr>
+              <td>${escapeHtml(row.country || "-")}</td>
+              <td>${escapeHtml(row.region || "-")}</td>
+              <td>${escapeHtml(formatNum(row.gdp_growth_pct, "%"))}</td>
+              <td>${escapeHtml(row.gdp_year || "-")}</td>
+              <td>${escapeHtml(formatNum(row.exports_usd_bn, " bn"))}</td>
+              <td>${escapeHtml(formatNum(row.imports_usd_bn, " bn"))}</td>
+              <td>${escapeHtml(formatNum(row.trade_balance_usd_bn, " bn"))}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const corridors = normalizeArray(payload?.dashboard?.macro?.trade_corridors);
+      els.corridorTableBody.innerHTML = corridors.length
+        ? corridors.map((row) => `
+          <tr>
+            <td>${escapeHtml(row.origin || "-")}</td>
+            <td>${escapeHtml(row.destination || "-")}</td>
+            <td>${escapeHtml(row.focus || "-")}</td>
+            <td>${escapeHtml(row.signal || "-")}</td>
+          </tr>
+        `).join("")
+        : '<tr><td colspan="4">No corridor data.</td></tr>';
+    }
+
+    function momentumChip(momentum) {
+      const value = String(momentum || "flat").toLowerCase();
+      if (value === "up") return '<span class="trend up">▲ up</span>';
+      if (value === "down") return '<span class="trend down">▼ down</span>';
+      return '<span class="trend flat">➖ flat</span>';
+    }
+
+    function renderIndustries(payload) {
+      const cards = normalizeArray(payload?.dashboard?.macro?.industry_flows);
+      if (!cards.length) {
+        els.industryGrid.innerHTML = '<div class="skeleton">No industry flow data available.</div>';
+        return;
+      }
+
+      els.industryGrid.innerHTML = cards.map((card) => {
+        const headline = card.support_headline || null;
+        return `
+          <article class="industry-card">
+            <h3>${escapeHtml(card.industry || "Industry")} ${momentumChip(card.momentum)}</h3>
+            <p><strong>Growth signal:</strong> ${escapeHtml(card.growth_signal || "-")}</p>
+            <p><strong>Primary flow:</strong> ${escapeHtml(card.primary_flow || "-")}</p>
+            ${headline ? `<p><strong>Support source:</strong> ${escapeHtml(headline.source || "source")} (${escapeHtml(formatDateTime(headline.date))})</p>` : ""}
+            ${headline?.url ? `<a href="${escapeHtml(headline.url)}" target="_blank" rel="noopener noreferrer">Open source</a>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderTakeaways(payload) {
+      const takeaways = normalizeArray(payload?.dashboard?.strategic_takeaways);
+      els.takeawayList.innerHTML = takeaways.length
+        ? takeaways.map((item) => `<li>${escapeHtml(item)}</li>`).join("")
+        : "<li>No strategic takeaways for this refresh.</li>";
+
+      const src = payload?.sources || {};
+      const indexSrc = src.indices || {};
+      els.sourcesBox.innerHTML = `
+        <a class="source-link" href="${escapeHtml(indexSrc.fbx || "#")}" target="_blank" rel="noopener noreferrer">FBX source</a>
+        <a class="source-link" href="${escapeHtml(indexSrc.fax || "#")}" target="_blank" rel="noopener noreferrer">FAX source</a>
+        <a class="source-link" href="${escapeHtml(indexSrc.xeneta || "#")}" target="_blank" rel="noopener noreferrer">Xeneta updates</a>
+        <a class="source-link" href="${escapeHtml(indexSrc.xsi || "#")}" target="_blank" rel="noopener noreferrer">XSI reference</a>
+        <a class="source-link" href="${escapeHtml(indexSrc.bunker || "#")}" target="_blank" rel="noopener noreferrer">Bunker source</a>
+      `;
+    }
+
+    function renderAll(payload) {
+      renderStats(payload);
+      renderNews(payload);
+      renderIndices(payload);
+      renderTrends(payload);
+      renderMacro(payload);
+      renderIndustries(payload);
+      renderTakeaways(payload);
+
+      const generatedAt = payload?.updated_at;
+      const latestNewsAt = payload?.freshness?.latest_news_at;
+      els.lastUpdated.textContent = `Last updated: ${formatDateTime(generatedAt)}`;
+      els.latestNews.textContent = `Latest news timestamp: ${formatDateTime(latestNewsAt)}`;
+      els.windowHours.textContent = `Window: ${payload?.news_window_hours || "-"}h`;
+    }
+
+    async function fetchDashboard({ force } = { force: false }) {
+      setLoading(true);
+      showError("");
+
+      try {
+        const endpoint = force ? "/api/dashboard-data?refresh=1" : "/api/dashboard-data";
+        const response = await fetch(endpoint, {
+          headers: {
+            Accept: "application/json"
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const payload = await response.json();
+        if (!payload.ok) {
+          throw new Error(payload.message || "Dashboard endpoint returned error");
+        }
+
+        state.source = payload.source || "live";
+        state.updatedAt = payload.updated_at || new Date().toISOString();
+        state.payload = payload;
+
+        renderAll(payload);
+        setStatus(state.source, state.source === "live" ? "Live refresh complete" : "Loaded from cache");
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Unknown refresh error";
+        setStatus("error", "Refresh failed");
+        showError(`Refresh failed: ${message}. Try again in a few seconds.`);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function clearAutoTimer() {
+      if (state.autoTimer) {
+        window.clearInterval(state.autoTimer);
+        state.autoTimer = null;
+      }
+    }
+
+    function applyAutoRefresh() {
+      clearAutoTimer();
+
+      if (!els.autoRefresh.checked) return;
+
+      const intervalMs = Number(els.refreshInterval.value) || 60000;
+      state.autoTimer = window.setInterval(() => {
+        fetchDashboard({ force: true });
+      }, intervalMs);
+    }
+
+    function bindEvents() {
+      els.refreshBtn.addEventListener("click", () => fetchDashboard({ force: true }));
+
+      els.autoRefresh.addEventListener("change", () => {
+        applyAutoRefresh();
+      });
+
+      els.refreshInterval.addEventListener("change", () => {
+        applyAutoRefresh();
+      });
+
+      // Force refresh when browser restores this page from bfcache.
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) {
+          fetchDashboard({ force: true });
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          fetchDashboard({ force: true });
+        }
+      });
+    }
+
+    function primeSkeletons() {
+      els.newsGrid.innerHTML = '<div class="skeleton">Loading live freight headlines...</div>';
+      els.indicesGrid.innerHTML = '<div class="skeleton">Loading market indices...</div>';
+      els.trendGrid.innerHTML = '<div class="skeleton">Building trend snapshot...</div>';
+      els.gdpTableBody.innerHTML = '<tr><td colspan="7">Loading macro indicators...</td></tr>';
+      els.corridorTableBody.innerHTML = '<tr><td colspan="4">Loading trade corridors...</td></tr>';
+      els.industryGrid.innerHTML = '<div class="skeleton">Loading industry signals...</div>';
+      els.takeawayList.innerHTML = '<li>Calculating strategic actions...</li>';
+    }
+
+    bindEvents();
+    primeSkeletons();
+    fetchDashboard({ force: true });
+  </script>
+</body>
+</html>

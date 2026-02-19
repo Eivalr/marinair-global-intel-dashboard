@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: marinair-global-intel-dashboard
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: CACHE_TTL_MS
+        value: 900000
+      - key: NEWS_WINDOW_HOURS
+        value: 72
+      - key: SCRAPER_TIMEOUT_MS
+        value: 18000
